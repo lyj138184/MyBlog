@@ -1,3 +1,4 @@
 cn/poetize/blog/mapper/SiteSettingMapper.class
 cn/poetize/blog/config/MybatisPlusConfig.class
 cn/poetize/blog/mapper/entity/SiteSettingDO.class
+cn/poetize/blog/config/LoggingConfig.class

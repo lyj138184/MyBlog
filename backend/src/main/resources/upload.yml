@@ -8,9 +8,9 @@ spring:
     name: poetize-backend
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: ${APP_DATASOURCE_URL:jdbc:mysql://43.138.203.238:3306/poetize_blog?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=UTC}
+    url: ${APP_DATASOURCE_URL:jdbc:mysql://:3306/poetize_blog?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=UTC}
     username: ${APP_DATASOURCE_USERNAME:root}
-    password: ${APP_DATASOURCE_PASSWORD:liyunjiesb23..}
+    password: ${APP_DATASOURCE_PASSWORD:}
     hikari:
       maximum-pool-size: ${APP_DATASOURCE_POOL_MAX:20}
       minimum-idle: ${APP_DATASOURCE_POOL_MIN:5}
@@ -26,11 +26,12 @@ spring:
         jdbc:
           batch_size: 50
     open-in-view: false
+    show-sql: true
   data:
     redis:
-      host: ${APP_REDIS_HOST:43.138.203.238}
+      host: ${APP_REDIS_HOST:}
       port: ${APP_REDIS_PORT:6379}
-      password: ${APP_REDIS_PASSWORD:liyunjiesb23..}
+      password: ${APP_REDIS_PASSWORD:}
       database: ${APP_REDIS_DATABASE:0}
   servlet:
     multipart:
@@ -42,9 +43,11 @@ spring:
 logging:
   level:
     root: INFO
-    org.hibernate.SQL: INFO
-    org.hibernate.type.descriptor.sql.BasicBinder: INFO
-    org.springframework: INFO
+    org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    org.hibernate.type.descriptor.sql: TRACE
     org.dromara.x.file.storage: INFO
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
@@ -77,10 +80,10 @@ dromara:
     amazon-s3: # 0.0.7 及以前的版本，配置名称是：aws-s3
       - platform: amazon-s3-1 # 存储平台标识
         enable-storage: true # 启用存储
-        access-key: ${S3_SECRET_ID:AKIDeN2g5Sn6Ndq4FWedihYFoKpGf2JXioss}
-        secret-key: ${S3_SECRET_KEY:CMM9i9ykOrBKNH1c1HMI3gVQUegV6Tnw}
+        access-key: ${S3_SECRET_ID:}
+        secret-key: ${S3_SECRET_KEY:}
         region: ${S3_REGION} # 与 end-point 参数至少填一个
-        end-point: ${S3_ENDPOINT:https://cos.ap-chengdu.myqcloud.com} # 与 region 参数至少填一个
-        bucket-name: ${S3_BUCKET_NAME:blog-1323528882}
-        domain: ${S3_DOMAIN:https://blog-1323528882.cos.ap-chengdu.myqcloud.com/} # 访问域名，注意“/”结尾，例如：https://abc.hn-bkt.clouddn.com/
+        end-point: ${S3_ENDPOINT:} # 与 region 参数至少填一个
+        bucket-name: ${S3_BUCKET_NAME:}
+        domain: ${S3_DOMAIN:} # 访问域名，注意“/”结尾，例如：https://abc.hn-bkt.clouddn.com/
         base-path: s3/ # 基础路径

@@ -18,7 +18,7 @@ public class LoggingConfig {
         filter.setIncludePayload(true);
         filter.setIncludeHeaders(false);
         filter.setMaxPayloadLength(1024 * 8);
-        filter.setAfterMessagePrefix("HTTP REQUEST >>> ");
+        filter.setAfterMessagePrefix("HTTP 请求 >>> ");
         return filter;
     }
 }
