@@ -7,11 +7,15 @@ import type {
   ArticleSaveRequest,
   CommentItem,
   CommentAdminItem,
+  HomeCategoryGroup,
   PageResult,
 } from "@/types";
 
 export const fetchTopArticles = (limit = 3) =>
   http.get<ArticleListItem[]>("/api/home/top-articles", { params: { limit } });
+
+export const fetchGroupedHomeArticles = (limit = 4) =>
+  http.get<HomeCategoryGroup[]>("/api/home/grouped-articles", { params: { limit } });
 
 export const fetchHomeArticles = (params: { categoryId?: number; tagId?: number; page?: number; size?: number }) =>
   http.get<PageResult<ArticleListItem>>("/api/articles", { params });

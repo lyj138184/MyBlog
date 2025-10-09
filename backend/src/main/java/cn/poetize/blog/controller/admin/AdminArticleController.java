@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 文章后台管理控制器。
+ */
 @RestController
 @RequestMapping("/api/admin/articles")
 public class AdminArticleController {
@@ -30,6 +33,7 @@ public class AdminArticleController {
         this.articleService = articleService;
     }
 
+    /** 分页查询文章 */
     @GetMapping
     public ApiResponse<PageResponse<ArticleAdminListItemDTO>> listArticles(
             @RequestParam(required = false) String status,
@@ -38,11 +42,13 @@ public class AdminArticleController {
         return ApiResponse.success(articleService.getArticlesForAdmin(status, page, size));
     }
 
+    /** 获取文章详情 */
     @GetMapping("/{id}")
     public ApiResponse<ArticleDetailDTO> getArticle(@PathVariable("id") Long id) {
         return ApiResponse.success(articleService.getArticleDetailForAdmin(id));
     }
 
+    /** 创建文章 */
     @PostMapping
     public ApiResponse<ArticleDetailDTO> createArticle(@Valid @RequestBody ArticleSaveRequest request,
                                                        Authentication authentication) {
@@ -50,6 +56,7 @@ public class AdminArticleController {
         return ApiResponse.success(articleService.createArticle(userId, request));
     }
 
+    /** 更新文章 */
     @PutMapping("/{id}")
     public ApiResponse<ArticleDetailDTO> updateArticle(@PathVariable("id") Long id,
                                                        @Valid @RequestBody ArticleSaveRequest request,
@@ -58,12 +65,16 @@ public class AdminArticleController {
         return ApiResponse.success(articleService.updateArticle(id, userId, request));
     }
 
+    /** 删除文章 */
     @DeleteMapping("/{id}")
     public ApiResponse<Void> deleteArticle(@PathVariable("id") Long id) {
         articleService.deleteArticle(id);
         return ApiResponse.success();
     }
 
+    /**
+     * 从认证对象中解析用户 ID。
+     */
     private Long resolveUserId(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new AccessDeniedException("Unauthorized");

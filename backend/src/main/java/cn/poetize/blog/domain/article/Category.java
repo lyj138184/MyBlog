@@ -9,21 +9,29 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
+/**
+ * 分类实体，对应 t_category 表。
+ */
 @Entity
 @Table(name = "t_category")
 public class Category {
 
     @Id
+    /** 分类主键 */
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 分类名称 */
     private String name;
 
+    /** 分类描述 */
     private String description;
 
+    /** 创建时间 */
     @Column(name = "create_time")
     private LocalDateTime createTime;
 
+    /** 更新时间 */
     @Column(name = "update_time")
     private LocalDateTime updateTime;
 

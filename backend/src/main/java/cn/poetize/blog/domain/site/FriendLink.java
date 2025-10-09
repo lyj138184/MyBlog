@@ -14,6 +14,9 @@ import java.time.LocalDateTime;
 /**
  * Represents a friendly link or subscribed site showcased on the blog.
  */
+/**
+ * 友链实体，对应 friend_links 表。
+ */
 @Entity
 @Table(name = "friend_links")
 public class FriendLink {
@@ -31,21 +34,28 @@ public class FriendLink {
     @Column(name = "avatar_url")
     private String avatarUrl;
 
+    /** 站点描述 */
     private String description;
 
+    /** 展示优先级 */
     private Integer priority;
 
+    /** 友链分类 */
     private String category;
 
+    /** 是否订阅来源 */
     @Column(name = "is_subscribe")
     private boolean subscribe;
 
+    /** 审核状态 */
     @Enumerated(EnumType.STRING)
     private FriendLinkStatus status;
 
+    /** 创建时间 */
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    /** 更新时间 */
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 

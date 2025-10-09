@@ -9,19 +9,26 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
+/**
+ * 标签实体，对应 t_tag 表。
+ */
 @Entity
 @Table(name = "t_tag")
 public class Tag {
 
     @Id
+    /** 标签主键 */
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 标签名 */
     private String name;
 
+    /** 创建时间 */
     @Column(name = "create_time")
     private LocalDateTime createTime;
 
+    /** 更新时间 */
     @Column(name = "update_time")
     private LocalDateTime updateTime;
 

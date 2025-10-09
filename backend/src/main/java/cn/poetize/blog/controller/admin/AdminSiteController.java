@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Administrative APIs for site level configuration.
+ * 站点配置后台控制器。
  */
 @RestController
 @RequestMapping("/api/admin/meta/site")
@@ -24,11 +24,13 @@ public class AdminSiteController {
         this.siteAdminService = siteAdminService;
     }
 
+    /** 查询站点配置 */
     @GetMapping
     public ApiResponse<SiteInfoDTO> getSiteInfo() {
         return ApiResponse.success(siteAdminService.getSiteInfoForAdmin());
     }
 
+    /** 更新站点配置 */
     @PutMapping
     public ApiResponse<SiteInfoDTO> updateSiteInfo(@Valid @RequestBody SiteInfoUpdateRequest request) {
         return ApiResponse.success(siteAdminService.updateSiteInfo(request));

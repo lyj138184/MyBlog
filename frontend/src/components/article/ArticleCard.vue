@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+// 列表文章卡片组件。
 import { toRefs } from 'vue';
 import { View, Star } from '@element-plus/icons-vue';
 import type { ArticleListItem } from '@/types';

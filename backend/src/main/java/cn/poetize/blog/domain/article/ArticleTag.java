@@ -4,6 +4,9 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+/**
+ * 文章与标签关联实体。
+ */
 @Entity
 @Table(name = "t_article_tag")
 public class ArticleTag {
@@ -33,4 +36,3 @@ public class ArticleTag {
         return id != null ? id.getTagId() : null;
     }
 }
-

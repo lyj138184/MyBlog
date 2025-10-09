@@ -1,5 +1,5 @@
 <template>
-  <section class="sidebar-panel card">
+  <section class="sidebar-panel glass-panel">
     <header class="sidebar-panel__header" v-if="title || $slots.actions">
       <h3 v-if="title">{{ title }}</h3>
       <div v-if="$slots.actions" class="sidebar-panel__actions">
@@ -22,7 +22,6 @@ defineProps<{
 .sidebar-panel {
   padding: 20px 22px;
   margin-bottom: 24px;
-  backdrop-filter: blur(16px);
 }
 
 .sidebar-panel__header {

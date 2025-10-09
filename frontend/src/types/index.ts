@@ -34,6 +34,115 @@ export interface ArticleListItem {
   isTop?: boolean;
 }
 
+export interface HomeCategoryGroup {
+  categoryId: number;
+  categoryName: string;
+  description?: string;
+  articles: ArticleListItem[];
+}
+
+export interface MicroPostItem {
+  id: number;
+  author?: Author;
+  content: string;
+  images: string[];
+  likeCount: number;
+  commentCount: number;
+  shareCount: number;
+  pinned: boolean;
+  visible: boolean;
+  createTime: string;
+}
+
+export interface MicroPostPayload {
+  content: string;
+  images?: string[];
+  pinned?: boolean;
+  visible?: boolean;
+}
+
+export interface MicroPostUpdatePayload extends MicroPostPayload {}
+
+export interface VisibilityUpdatePayload {
+  visible: boolean;
+}
+
+export interface AlbumItem {
+  id: number;
+  title: string;
+  description?: string;
+  coverImage?: string;
+  category?: string;
+  displayOrder: number;
+  visible: boolean;
+  photoCount: number;
+  createTime: string;
+}
+
+export interface PhotoItem {
+  id: number;
+  albumId: number;
+  url: string;
+  title?: string;
+  description?: string;
+  takenAt?: string;
+  createTime: string;
+}
+
+export interface AlbumPayload {
+  title: string;
+  description?: string;
+  coverImage?: string;
+  category?: string;
+  displayOrder?: number;
+  visible?: boolean;
+}
+
+export interface PhotoPayload {
+  albumId: number;
+  url: string;
+  title?: string;
+  description?: string;
+  takenAt?: string;
+}
+
+export interface GuestbookMessageItem {
+  id: number;
+  userId?: number | null;
+  nickname: string;
+  email?: string;
+  website?: string;
+  content: string;
+  bubbleColor?: string;
+  status: string;
+  createTime: string;
+}
+
+export interface GuestbookMessagePayload {
+  nickname: string;
+  email?: string;
+  website?: string;
+  content: string;
+  bubbleColor?: string;
+}
+
+export interface GuestbookMessageUpdatePayload extends GuestbookMessagePayload {}
+
+export interface GuestbookStatusPayload {
+  status: string;
+}
+
+export interface MediaResourceDTO {
+  id: number;
+  originalName?: string;
+  storedName?: string;
+  url: string;
+  storagePlatform?: string;
+  contentType?: string;
+  sizeBytes?: number;
+  createTime?: string;
+}
+
 export interface ArticleDetail {
   id: number;
   title: string;
@@ -129,6 +238,7 @@ export interface SiteInfo {
   logoUrl?: string;
   avatarUrl?: string;
   backgroundImage?: string;
+  email?: string;
   notices: string[];
   randomCovers: string[];
   extra: Record<string, unknown>;

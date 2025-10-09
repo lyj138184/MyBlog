@@ -46,41 +46,60 @@
       />
     </div>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="720px" destroy-on-close>
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
-        <el-form-item label="&#x6807;&#x9898;" prop="title">
-          <el-input v-model="form.title" placeholder="&#x8BF7;&#x8F93;&#x5165;&#x6587;&#x7AE0;&#x6807;&#x9898;" />
-        </el-form-item>
-        <el-form-item label="&#x6458;&#x8981;" prop="summary">
-          <el-input v-model="form.summary" type="textarea" :rows="3" placeholder="&#x7B80;&#x77ED;&#x63CF;&#x8FF0;&#x6587;&#x7AE0;&#x6458;&#x8981;" />
-        </el-form-item>
-        <el-form-item label="&#x5185;&#x5BB9;" prop="content">
-          <el-input v-model="form.content" type="textarea" :rows="12" placeholder="&#x4F7F;&#x7528; Markdown &#x7F16;&#x5199;&#x5185;&#x5BB9;" />
-        </el-form-item>
-        <el-form-item label="&#x5C01;&#x9762;&#x56FE;">
-          <el-input v-model="form.coverImage" placeholder="&#x5C01;&#x9762;&#x56FE; URL" />
-        </el-form-item>
-        <el-form-item label="&#x5206;&#x7C7B;">
-          <el-select v-model="form.categoryId" placeholder="&#x9009;&#x62E9;&#x5206;&#x7C7B;" clearable>
-            <el-option v-for="category in categories" :key="category.id" :label="category.name" :value="category.id" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="&#x6807;&#x7B7E;">
-          <el-select v-model="form.tagIds" multiple placeholder="&#x9009;&#x62E9;&#x6807;&#x7B7E;">
-            <el-option v-for="tag in tags" :key="tag.id" :label="tag.name" :value="tag.id" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="&#x72B6;&#x6001;" prop="status">
-          <el-select v-model="form.status">
-            <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="&#x53EF;&#x8BC4;&#x8BBA;">
-          <el-switch v-model="form.allowComment" />
-        </el-form-item>
-        <el-form-item label="&#x9876;&#x7EA7;&#x63A8;&#x8350;">
-          <el-switch v-model="form.isTop" />
-        </el-form-item>
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="780px" destroy-on-close>
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px" class="article-form">
+        <el-tabs v-model="activeTab">
+          <el-tab-pane label="&#x57FA;&#x7840;&#x4FE1;&#x606F;" name="basic">
+            <el-form-item label="&#x6807;&#x9898;" prop="title">
+              <el-input v-model="form.title" placeholder="&#x8BF7;&#x8F93;&#x5165;&#x6587;&#x7AE0;&#x6807;&#x9898;" />
+            </el-form-item>
+            <el-form-item label="&#x6458;&#x8981;" prop="summary">
+              <el-input v-model="form.summary" type="textarea" :rows="3" placeholder="&#x7B80;&#x77ED;&#x63CF;&#x8FF0;&#x6587;&#x7AE0;&#x6458;&#x8981;" />
+            </el-form-item>
+            <el-form-item label="&#x5C01;&#x9762;&#x56FE;">
+              <div class="article-cover">
+                <el-upload
+                  class="article-cover__upload"
+                  :show-file-list="false"
+                  :http-request="handleCoverUpload"
+                  :disabled="coverUploading"
+                >
+                  <el-button type="primary" :loading="coverUploading">&#x4E0A;&#x4F20;&#x5C01;&#x9762;</el-button>
+                </el-upload>
+                <el-input v-model="form.coverImage" placeholder="&#x6216;&#x586B;&#x5199;&#x5C01;&#x9762; URL" />
+                <el-image v-if="form.coverImage" :src="form.coverImage" fit="cover" class="article-cover__preview" />
+              </div>
+            </el-form-item>
+            <el-form-item label="&#x5206;&#x7C7B;">
+              <el-select v-model="form.categoryId" placeholder="&#x9009;&#x62E9;&#x5206;&#x7C7B;" clearable filterable>
+                <el-option v-for="category in categories" :key="category.id" :label="category.name" :value="category.id" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="&#x6807;&#x7B7E;">
+              <el-select v-model="form.tagIds" multiple placeholder="&#x9009;&#x62E9;&#x6807;&#x7B7E;" filterable>
+                <el-option v-for="tag in tags" :key="tag.id" :label="tag.name" :value="tag.id" />
+              </el-select>
+            </el-form-item>
+          </el-tab-pane>
+          <el-tab-pane label="&#x6B63;&#x6587;&#x5185;&#x5BB9;" name="content">
+            <el-form-item label="&#x5185;&#x5BB9;" prop="content">
+              <el-input v-model="form.content" type="textarea" :rows="14" placeholder="&#x4F7F;&#x7528; Markdown &#x7F16;&#x5199;&#x5185;&#x5BB9;" />
+            </el-form-item>
+          </el-tab-pane>
+          <el-tab-pane label="&#x53D1;&#x5E03;&#x8BBE;&#x7F6E;" name="settings">
+            <el-form-item label="&#x72B6;&#x6001;" prop="status">
+              <el-select v-model="form.status">
+                <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="&#x53EF;&#x8BC4;&#x8BBA;">
+              <el-switch v-model="form.allowComment" />
+            </el-form-item>
+            <el-form-item label="&#x9876;&#x7EA7;&#x63A8;&#x8350;">
+              <el-switch v-model="form.isTop" />
+            </el-form-item>
+          </el-tab-pane>
+        </el-tabs>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">&#x53D6;&#x6D88;</el-button>
@@ -92,7 +111,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import type { FormInstance, FormRules } from 'element-plus';
+import type { FormInstance, FormRules, UploadRequestOptions } from 'element-plus';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { ArticleAdminItem, ArticleDetail } from '@/types';
 import {
@@ -104,6 +123,7 @@ import {
 } from '@/api/articles';
 import { useMetaStore } from '@/store/meta';
 import { formatDate } from '@/utils/format';
+import { uploadMedia } from '@/api/media';
 
 type ArticleStatusValue = 'DRAFT' | 'PUBLISHED' | 'PRIVATE' | 'RECYCLE';
 
@@ -130,6 +150,8 @@ const dialogTitle = ref('');
 const submitting = ref(false);
 const editingId = ref<number | null>(null);
 const formRef = ref<FormInstance>();
+const activeTab = ref<'basic' | 'content' | 'settings'>('basic');
+const coverUploading = ref(false);
 
 const form = reactive({
   title: '',
@@ -147,6 +169,27 @@ const rules: FormRules = {
   title: [{ required: true, message: '\u8BF7\u8F93\u5165\u6587\u7AE0\u6807\u9898', trigger: 'blur' }],
   content: [{ required: true, message: '\u8BF7\u586B\u5199\u6587\u7AE0\u5185\u5BB9', trigger: 'blur' }],
   status: [{ required: true, message: '\u8BF7\u9009\u62E9\u72B6\u6001', trigger: 'change' }],
+};
+
+const handleCoverUpload = async (options: UploadRequestOptions) => {
+  const file = options.file as File | undefined;
+  if (!file) {
+    ElMessage.error('\u672A\u627E\u5230\u4E0A\u4F20\u6587\u4EF6');
+    return;
+  }
+  coverUploading.value = true;
+  try {
+    const response = await uploadMedia(file);
+    const data = (response as any).data ?? response;
+    form.coverImage = data.url;
+    ElMessage.success('\u5C01\u9762\u4E0A\u4F20\u6210\u529F');
+    options.onSuccess?.(data);
+  } catch (error) {
+    ElMessage.error('\u4E0A\u4F20\u5C01\u9762\u5931\u8D25');
+    options.onError?.(error as any);
+  } finally {
+    coverUploading.value = false;
+  }
 };
 
 const statusLabel = (value?: string) => statusOptions.find((item) => item.value === value)?.label ?? value ?? '-';
@@ -173,6 +216,7 @@ const resetForm = () => {
   form.status = 'DRAFT';
   form.allowComment = true;
   form.isTop = false;
+  activeTab.value = 'basic';
   editingId.value = null;
   formRef.value?.clearValidate();
 };

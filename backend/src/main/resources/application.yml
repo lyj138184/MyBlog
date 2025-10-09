@@ -1,36 +1,89 @@
-spring:
-  application:
-    name: poetize-backend
-  datasource:
-    url: ${APP_DATASOURCE_URL:jdbc:mysql://localhost:3306/poetize_blog?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8mb4&serverTimezone=UTC}
-    username: ${APP_DATASOURCE_USERNAME:root}
-    password: ${APP_DATASOURCE_PASSWORD:password}
-    driver-class-name: com.mysql.cj.jdbc.Driver
-  jpa:
-    hibernate:
-      ddl-auto: none
-    properties:
-      hibernate:
-        format_sql: true
-        jdbc.batch_size: 50
-    open-in-view: false
-  data:
-    redis:
-      host: ${APP_REDIS_HOST:localhost}
-      port: ${APP_REDIS_PORT:6379}
-      password: ${APP_REDIS_PASSWORD:}
-
 server:
   port: ${APP_SERVER_PORT:8080}
   tomcat:
     threads:
       max: 200
+spring:
+  application:
+    name: poetize-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${APP_DATASOURCE_URL:jdbc:mysql://43.138.203.238:3306/poetize_blog?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=UTC}
+    username: ${APP_DATASOURCE_USERNAME:root}
+    password: ${APP_DATASOURCE_PASSWORD:liyunjiesb23..}
+    hikari:
+      maximum-pool-size: ${APP_DATASOURCE_POOL_MAX:20}
+      minimum-idle: ${APP_DATASOURCE_POOL_MIN:5}
+      idle-timeout: ${APP_DATASOURCE_POOL_IDLE:600000}
+      connection-timeout: ${APP_DATASOURCE_POOL_TIMEOUT:30000}
+  jpa:
+    hibernate:
+      ddl-auto: ${APP_JPA_DDL_AUTO:none}
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 50
+    open-in-view: false
+    show-sql: true
+  data:
+    redis:
+      host: ${APP_REDIS_HOST:43.138.203.238}
+      port: ${APP_REDIS_PORT:6379}
+      password: ${APP_REDIS_PASSWORD:liyunjiesb23..}
+      database: ${APP_REDIS_DATABASE:0}
+  servlet:
+    multipart:
+      max-file-size: ${APP_UPLOAD_MAX_FILE:50MB}
+      max-request-size: ${APP_UPLOAD_MAX_REQUEST:60MB}
+
+
 
 logging:
   level:
     root: INFO
+    org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    org.hibernate.type.descriptor.sql: TRACE
+    org.dromara.x.file.storage: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
 
 app:
   jwt:
-    secret: ${APP_JWT_SECRET:poetize-demo-secret-key-1234567890poetize}
-    expiration: ${APP_JWT_EXPIRATION:86400000}
+    secret: ${APP_JWT_SECRET:change-me-to-a-long-random-string}
+    expiration: ${APP_JWT_EXPIRATION:86400000} # milliseconds
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    allowed-methods: ${APP_CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS}
+    allowed-headers: ${APP_CORS_ALLOWED_HEADERS:Authorization,Content-Type}
+  mybatis:
+    enabled: ${APP_MYBATIS_ENABLED:false}
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    db-config:
+      id-type: auto
+      table-underline: true
+
+dromara:
+  x-file-storage: # 文件存储配置
+    default-platform: amazon-s3-1 # 默认使用的存储平台
+    thumbnail-suffix: ".min.jpg" # 缩略图后缀，例如【.min.jpg】【.png】
+    amazon-s3: # 0.0.7 及以前的版本，配置名称是：aws-s3
+      - platform: amazon-s3-1 # 存储平台标识
+        enable-storage: true # 启用存储
+        access-key: ${S3_SECRET_ID:AKIDeN2g5Sn6Ndq4FWedihYFoKpGf2JXioss}
+        secret-key: ${S3_SECRET_KEY:CMM9i9ykOrBKNH1c1HMI3gVQUegV6Tnw}
+        region: ${S3_REGION} # 与 end-point 参数至少填一个
+        end-point: ${S3_ENDPOINT:https://cos.ap-chengdu.myqcloud.com} # 与 region 参数至少填一个
+        bucket-name: ${S3_BUCKET_NAME:blog-1323528882}
+        domain: ${S3_DOMAIN:https://blog-1323528882.cos.ap-chengdu.myqcloud.com/} # 访问域名，注意“/”结尾，例如：https://abc.hn-bkt.clouddn.com/
+        base-path: s3/ # 基础路径

@@ -1,8 +1,9 @@
 <template>
-  <div class="article-detail container" v-if="article">
+  <div v-if="article">
     <ArticleHero :article="article" />
-    <div class="article-detail__layout">
-      <section class="article-detail__content card">
+    <div class="article-detail container">
+      <div class="article-detail__layout">
+        <section class="article-detail__content glass-panel">
         <div class="article-detail__markdown markdown-body" v-html="renderedContent"></div>
         <div class="article-detail__actions">
           <el-button text @click="scrollToTop">
@@ -14,13 +15,13 @@
             <span><el-icon><Star /></el-icon>{{ article.likes }} &#x6B21;&#x70B9;&#x8D5E;</span>
           </div>
         </div>
-      </section>
-      <aside class="article-detail__sidebar">
-        <SidebarPanel title="&#x7AE0;&#x8282;&#x76EE;&#x5F55;">
-          <ul class="toc">
-            <li
-              v-for="item in tocItems"
-              :key="item.id"
+        </section>
+        <aside class="article-detail__sidebar">
+          <SidebarPanel title="&#x7AE0;&#x8282;&#x76EE;&#x5F55;">
+            <ul class="toc">
+              <li
+                v-for="item in tocItems"
+                :key="item.id"
               :class="{ active: activeHeading === item.id }"
               @click="scrollToHeading(item.id)"
             >
@@ -54,23 +55,19 @@
             </li>
           </ul>
         </SidebarPanel>
-      </aside>
-    </div>
+        </aside>
+      </div>
 
-    <CommentEditor
-      v-if="article.allowComment !== false"
-      v-model="commentContent"
-      :submitting="submitting"
-      :reply-to="replyTarget"
-      @submit="submitComment"
-      @cancel-reply="replyTarget = null"
-    />
-    <CommentList
-      :comments="comments"
-      :loading="commentsLoading"
-      @reply="onReply"
-      @refresh="loadComments"
-    />
+      <CommentEditor
+        v-if="article.allowComment !== false"
+        v-model="commentContent"
+        :submitting="submitting"
+        :reply-to="replyTarget"
+        @submit="submitComment"
+        @cancel-reply="replyTarget = null"
+      />
+      <CommentList :comments="comments" :loading="commentsLoading" @reply="onReply" @refresh="loadComments" />
+    </div>
   </div>
   <el-skeleton v-else :rows="8" animated class="article-detail__loading container" />
 </template>
@@ -240,6 +237,13 @@ onUnmounted(() => observer.disconnect());
 </script>
 
 <style scoped>
+.article-detail {
+  margin-top: -60px;
+  position: relative;
+  z-index: 2;
+  padding-bottom: 80px;
+}
+
 .article-detail__layout {
   display: grid;
   gap: 32px;
@@ -247,7 +251,8 @@ onUnmounted(() => observer.disconnect());
 }
 
 .article-detail__content {
-  padding: 32px 36px;
+  padding: 36px 40px;
+  border-radius: 28px;
 }
 
 .article-detail__markdown :deep(img) {
@@ -287,6 +292,10 @@ onUnmounted(() => observer.disconnect());
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+.article-detail__sidebar :deep(.sidebar-panel) {
+  border-radius: 24px;
 }
 
 .toc {
@@ -348,7 +357,7 @@ onUnmounted(() => observer.disconnect());
 
 @media (max-width: 960px) {
   .article-detail__content {
-    padding: 24px;
+    padding: 28px;
   }
 }
 </style>

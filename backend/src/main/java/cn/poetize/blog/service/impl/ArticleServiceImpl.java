@@ -48,6 +48,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * 文章业务实现类，整合文章、评论、分类与标签等数据。
+ */
 @Service
 public class ArticleServiceImpl implements ArticleService {
 
@@ -79,6 +82,9 @@ public class ArticleServiceImpl implements ArticleService {
         this.stringRedisTemplate = stringRedisTemplate;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public PageResponse<ArticleListItemDTO> getPublishedArticles(Long categoryId, Long tagId, int page, int size) {
@@ -100,6 +106,9 @@ public class ArticleServiceImpl implements ArticleService {
         return buildArticleListPage(articlePage, safePage, safeSize);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public List<ArticleSummaryDTO> getPopularArticles(int limit) {
@@ -110,6 +119,9 @@ public class ArticleServiceImpl implements ArticleService {
         return toSummaryList(articles);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public List<ArticleSummaryDTO> getLatestArticles(int limit) {
@@ -119,6 +131,9 @@ public class ArticleServiceImpl implements ArticleService {
         return toSummaryList(articles);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public ArticleDetailDTO getArticleDetail(Long articleId) {
@@ -159,6 +174,9 @@ public class ArticleServiceImpl implements ArticleService {
         );
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public List<CommentDTO> getArticleComments(Long articleId) {
@@ -190,6 +208,9 @@ public class ArticleServiceImpl implements ArticleService {
         return buildCommentTree(roots, childrenMap, userMap);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public CommentDTO addComment(Long articleId, Long userId, CreateCommentRequest request) {
@@ -232,6 +253,9 @@ public class ArticleServiceImpl implements ArticleService {
         );
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public CommentDTO replyToComment(Long articleId, Long parentCommentId, Long userId, CreateCommentRequest request) {
@@ -272,6 +296,9 @@ public class ArticleServiceImpl implements ArticleService {
         );
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void increaseArticleView(Long articleId) {
@@ -302,6 +329,9 @@ public class ArticleServiceImpl implements ArticleService {
         articleRepository.incrementViews(articleId, 1L);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public PageResponse<ArticleAdminListItemDTO> getArticlesForAdmin(String status, int page, int size) {
@@ -362,6 +392,9 @@ public class ArticleServiceImpl implements ArticleService {
         );
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public ArticleDetailDTO getArticleDetailForAdmin(Long articleId) {
@@ -370,6 +403,9 @@ public class ArticleServiceImpl implements ArticleService {
         return buildArticleDetail(article);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public ArticleDetailDTO createArticle(Long userId, ArticleSaveRequest request) {
@@ -380,6 +416,9 @@ public class ArticleServiceImpl implements ArticleService {
         return buildArticleDetail(saved);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public ArticleDetailDTO updateArticle(Long articleId, Long userId, ArticleSaveRequest request) {
@@ -391,6 +430,9 @@ public class ArticleServiceImpl implements ArticleService {
         return buildArticleDetail(saved);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void deleteArticle(Long articleId) {
@@ -398,6 +440,9 @@ public class ArticleServiceImpl implements ArticleService {
         articleRepository.deleteById(articleId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public PageResponse<ArticleListItemDTO> searchArticles(String keyword, int page, int size) {

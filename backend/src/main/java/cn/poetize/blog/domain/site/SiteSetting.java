@@ -12,6 +12,9 @@ import java.time.LocalDateTime;
 /**
  * Persisted blog wide configuration pulled into the meta endpoints.
  */
+/**
+ * 站点配置实体，对应 site_settings 表。
+ */
 @Entity
 @Table(name = "site_settings")
 public class SiteSetting {
@@ -20,22 +23,29 @@ public class SiteSetting {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 站点名称 */
     @Column(name = "web_name", nullable = false)
     private String webName;
 
+    /** 站点标题 */
     @Column(name = "web_title", nullable = false)
     private String webTitle;
 
+    /** 站点标语 */
     private String slogan;
 
+    /** 站点描述 */
     private String description;
 
+    /** Logo 地址 */
     @Column(name = "logo_url")
     private String logoUrl;
 
+    /** 头像地址 */
     @Column(name = "avatar_url")
     private String avatarUrl;
 
+    /** 背景图 */
     @Column(name = "background_image")
     private String backgroundImage;
 
@@ -61,12 +71,15 @@ public class SiteSetting {
     @Column(name = "store_types")
     private String storeTypes;
 
+    /** 是否启用订阅 */
     @Column(name = "enable_subscribe")
     private boolean enableSubscribe;
 
+    /** 创建时间 */
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    /** 更新时间 */
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 

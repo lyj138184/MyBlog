@@ -1,3 +1,9 @@
-D:\code\blog\backend\src\test\java\cn\poetize\blog\BackendApplicationTests.java
-D:\code\blog\backend\src\test\java\cn\poetize\blog\service\FriendLinkAdminServiceTests.java
-D:\code\blog\backend\src\test\java\cn\poetize\blog\service\SiteAdminServiceTests.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/mapper/SiteSettingMapperTest.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/service/FriendLinkAdminServiceTests.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/BackendApplicationTests.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/ServiceTestSupport.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/service/SiteAdminServiceTests.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/service/GuestbookServiceImplTest.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/service/MicroPostServiceImplTest.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/service/AuthServiceImplTest.java
+/mnt/d/code/blog/backend/src/test/java/cn/poetize/blog/service/AlbumServiceImplTest.java

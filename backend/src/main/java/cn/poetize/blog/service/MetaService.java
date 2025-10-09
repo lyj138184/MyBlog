@@ -7,13 +7,16 @@ import cn.poetize.blog.service.dto.SiteSummaryDTO;
 import java.util.List;
 
 /**
- * Aggregates blog level metadata for anonymous and admin views.
+ * 元数据查询接口，提供站点信息、统计与友链。
  */
 public interface MetaService {
 
+    /** 获取站点公开信息 */
     SiteInfoDTO getSiteInfo();
 
+    /** 获取站点统计 */
     SiteSummaryDTO getSiteSummary();
 
+    /** 获取已审核友链 */
     List<FriendLinkDTO> getApprovedFriendLinks(String category);
 }

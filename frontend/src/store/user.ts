@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
-import { login as loginRequest } from "@/api/auth";
+import { computed, ref } from "vue";
+import { login as loginRequest, register as registerRequest } from "@/api/auth";
 import type { LoginResponse } from "@/types";
 
 const TOKEN_KEY = "poetize_token";
@@ -32,16 +32,34 @@ export const useUserStore = defineStore("user", () => {
     localStorage.removeItem(EXPIRES_KEY);
   };
 
+  const register = async (payload: { username: string; password: string; email?: string; nickname?: string }) => {
+    loading.value = true;
+    try {
+      const res = await registerRequest(payload);
+      const data: LoginResponse = res.data ?? res;
+      token.value = data.token;
+      tokenExpiresAt.value = Date.now() + data.expiresIn;
+      localStorage.setItem(TOKEN_KEY, token.value);
+      localStorage.setItem(EXPIRES_KEY, tokenExpiresAt.value.toString());
+    } finally {
+      loading.value = false;
+    }
+  };
+
   const isTokenValid = () => {
     return Boolean(token.value && tokenExpiresAt.value && tokenExpiresAt.value > Date.now());
   };
+
+  const isAuthenticated = computed(() => isTokenValid());
 
   return {
     token,
     tokenExpiresAt,
     loading,
     login,
+    register,
     logout,
     isTokenValid,
+    isAuthenticated,
   };
 });

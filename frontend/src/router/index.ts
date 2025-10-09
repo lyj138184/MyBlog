@@ -15,6 +15,11 @@ const routes: RouteRecordRaw[] = [
     props: true,
   },
   {
+    path: '/micro',
+    name: 'micro',
+    component: () => import('@/views/MicroBlogView.vue'),
+  },
+  {
     path: '/categories',
     name: 'categories',
     component: () => import('@/views/CategoryView.vue'),
@@ -28,6 +33,26 @@ const routes: RouteRecordRaw[] = [
     path: '/archives',
     name: 'archives',
     component: () => import('@/views/ArchiveView.vue'),
+  },
+  {
+    path: '/albums',
+    name: 'albums',
+    component: () => import('@/views/AlbumView.vue'),
+  },
+  {
+    path: '/treasure',
+    name: 'treasure',
+    component: () => import('@/views/TreasureView.vue'),
+  },
+  {
+    path: '/guestbook',
+    name: 'guestbook',
+    component: () => import('@/views/GuestbookView.vue'),
+  },
+  {
+    path: '/contact',
+    name: 'contact',
+    component: () => import('@/views/ContactView.vue'),
   },
   {
     path: '/about',
@@ -76,9 +101,33 @@ const routes: RouteRecordRaw[] = [
         meta: { requiresAuth: true },
       },
       {
+        path: 'micro-posts',
+        name: 'admin-micro-posts',
+        component: () => import('@/views/admin/AdminMicroPosts.vue'),
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'albums',
+        name: 'admin-albums',
+        component: () => import('@/views/admin/AdminAlbums.vue'),
+        meta: { requiresAuth: true },
+      },
+      {
         path: 'friend-links',
         name: 'admin-friend-links',
         component: () => import('@/views/admin/AdminFriendLinks.vue'),
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'guestbook',
+        name: 'admin-guestbook',
+        component: () => import('@/views/admin/AdminGuestbook.vue'),
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'media',
+        name: 'admin-media',
+        component: () => import('@/views/admin/AdminMedia.vue'),
         meta: { requiresAuth: true },
       },
       {
@@ -90,9 +139,18 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/LoginView.vue'),
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/RegisterView.vue'),
+  },
+  {
     path: '/admin/login',
-    name: 'admin-login',
-    component: () => import('@/views/admin/AdminLogin.vue'),
+    redirect: { name: 'login' },
   },
   {
     path: '/:pathMatch(.*)*',
@@ -127,11 +185,11 @@ router.beforeEach((to, _from, next) => {
       return next();
     }
     userStore.logout();
-    return next({ name: 'admin-login', query: { redirect: to.fullPath } });
+    return next({ name: 'login', query: { redirect: to.fullPath } });
   }
 
-  if (to.name === 'admin-login' && userStore.isTokenValid()) {
-    return next({ name: 'admin-dashboard' });
+  if ((to.name === 'login' || to.name === 'register') && userStore.isTokenValid()) {
+    return next({ name: 'home' });
   }
 
   next();

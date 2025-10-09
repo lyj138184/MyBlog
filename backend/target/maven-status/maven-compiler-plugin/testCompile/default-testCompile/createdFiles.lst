@@ -1,3 +1,9 @@
-cn\poetize\blog\BackendApplicationTests.class
-cn\poetize\blog\service\FriendLinkAdminServiceTests.class
-cn\poetize\blog\service\SiteAdminServiceTests.class
+cn/poetize/blog/BackendApplicationTests.class
+cn/poetize/blog/service/SiteAdminServiceTests.class
+cn/poetize/blog/mapper/SiteSettingMapperTest.class
+cn/poetize/blog/service/MicroPostServiceImplTest.class
+cn/poetize/blog/service/AlbumServiceImplTest.class
+cn/poetize/blog/service/AuthServiceImplTest.class
+cn/poetize/blog/ServiceTestSupport.class
+cn/poetize/blog/service/GuestbookServiceImplTest.class
+cn/poetize/blog/service/FriendLinkAdminServiceTests.class

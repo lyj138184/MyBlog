@@ -53,6 +53,6 @@ class FriendLinkAdminServiceTests {
 
         PageResponse<FriendLinkAdminDTO> page = friendLinkAdminService.listFriendLinks("APPROVED", 1, 10);
         assertThat(page.records()).hasSize(1);
-        assertThat(page.records().getFirst().siteUrl()).isEqualTo("https://poetize.cn");
+        assertThat(page.records().get(0).siteUrl()).isEqualTo("https://poetize.cn");
     }
 }

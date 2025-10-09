@@ -1,7 +1,5 @@
 -- ------------------------------------------------------------
--- Schema initialization script for poetize-blog application
--- This script creates the MySQL schema, tables, constraints,
--- indexes, and seeds baseline data required by the system.
+-- Schema initialization script for the MyBlog (poetize.cn clone)
 -- ------------------------------------------------------------
 
 DROP DATABASE IF EXISTS poetize_blog;
@@ -12,44 +10,8 @@ CREATE DATABASE poetize_blog
 USE poetize_blog;
 
 -- ------------------------------------------------------------
--- Core user, role & permission tables
+-- Core tables mapped from the JPA domain layer
 -- ------------------------------------------------------------
-
-CREATE TABLE roles (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code          VARCHAR(64)     NOT NULL,
-  name          VARCHAR(64)     NOT NULL,
-  description   VARCHAR(255)    NULL,
-  built_in      TINYINT(1)      NOT NULL DEFAULT 0,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_roles_code (code)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE permissions (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code          VARCHAR(128)    NOT NULL,
-  name          VARCHAR(128)    NOT NULL,
-  description   VARCHAR(255)    NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_permissions_code (code)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE role_permissions (
-  role_id       BIGINT UNSIGNED NOT NULL,
-  permission_id BIGINT UNSIGNED NOT NULL,
-  granted_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (role_id, permission_id),
-  CONSTRAINT fk_role_permissions_role
-    FOREIGN KEY (role_id) REFERENCES roles (id)
-      ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_role_permissions_permission
-    FOREIGN KEY (permission_id) REFERENCES permissions (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE t_user (
   id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -59,102 +21,29 @@ CREATE TABLE t_user (
   avatar        VARCHAR(255)    NULL,
   role          VARCHAR(32)     NOT NULL DEFAULT 'USER',
   nickname      VARCHAR(64)     NULL,
-  phone         VARCHAR(32)     NULL,
   signature     VARCHAR(255)    NULL,
   profile       TEXT            NULL,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'ACTIVE',
-  level         INT             NOT NULL DEFAULT 0,
-  experience    BIGINT          NOT NULL DEFAULT 0,
-  last_login_at DATETIME        NULL,
-  deleted       TINYINT(1)      NOT NULL DEFAULT 0,
   create_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   update_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_t_user_username (username),
   UNIQUE KEY uk_t_user_email (email)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
-CREATE TABLE user_roles (
-  user_id      BIGINT UNSIGNED NOT NULL,
-  role_id      BIGINT UNSIGNED NOT NULL,
-  assigned_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (user_id, role_id),
-  CONSTRAINT fk_user_roles_user
-    FOREIGN KEY (user_id) REFERENCES t_user (id)
-      ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_user_roles_role
-    FOREIGN KEY (role_id) REFERENCES roles (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE oauth_accounts (
+CREATE TABLE friend_links (
   id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id       BIGINT UNSIGNED NOT NULL,
-  provider      VARCHAR(32)     NOT NULL, -- e.g. GITHUB / WECHAT
-  open_id       VARCHAR(128)    NOT NULL,
-  union_id      VARCHAR(128)    NULL,
+  site_name     VARCHAR(128)    NOT NULL,
+  site_url      VARCHAR(255)    NOT NULL,
   avatar_url    VARCHAR(255)    NULL,
-  nickname      VARCHAR(128)    NULL,
-  raw_profile   JSON            NULL,
+  description   VARCHAR(255)    NULL,
+  priority      INT             NOT NULL DEFAULT 0,
+  category      VARCHAR(64)     NOT NULL DEFAULT 'FRIEND',
+  is_subscribe  TINYINT(1)      NOT NULL DEFAULT 0,
+  status        VARCHAR(32)     NOT NULL DEFAULT 'PENDING',
   created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_oauth_provider_openid (provider, open_id),
-  CONSTRAINT fk_oauth_accounts_user
-    FOREIGN KEY (user_id) REFERENCES t_user (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ------------------------------------------------------------
--- System configuration & web information
--- ------------------------------------------------------------
-
-CREATE TABLE sys_config_groups (
-  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code        VARCHAR(64)     NOT NULL,
-  name        VARCHAR(128)    NOT NULL,
-  description VARCHAR(255)    NULL,
-  created_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_sys_config_groups_code (code)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE sys_config (
-  id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  group_id     BIGINT UNSIGNED NULL,
-  config_key   VARCHAR(128)    NOT NULL,
-  config_value TEXT            NULL,
-  value_type   VARCHAR(32)     NOT NULL DEFAULT 'STRING', -- STRING / NUMBER / BOOLEAN / JSON
-  description  VARCHAR(255)    NULL,
-  is_system    TINYINT(1)      NOT NULL DEFAULT 0,
-  created_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_sys_config_key (config_key),
-  CONSTRAINT fk_sys_config_group
-    FOREIGN KEY (group_id) REFERENCES sys_config_groups (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE sys_oss_config (
-  id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name           VARCHAR(128)    NOT NULL,
-  provider       VARCHAR(64)     NOT NULL, -- LOCAL / QINIU / OSS / COS / MINIO
-  endpoint       VARCHAR(255)    NULL,
-  bucket         VARCHAR(128)    NULL,
-  access_key     VARCHAR(255)    NULL,
-  secret_key     VARCHAR(255)    NULL,
-  region         VARCHAR(128)    NULL,
-  domain         VARCHAR(255)    NULL,
-  is_default     TINYINT(1)      NOT NULL DEFAULT 0,
-  status         VARCHAR(32)     NOT NULL DEFAULT 'ACTIVE',
-  description    VARCHAR(255)    NULL,
-  options        JSON            NULL,
-  created_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE site_settings (
   id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -173,7 +62,7 @@ CREATE TABLE site_settings (
   created_at        DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE site_statistics_daily (
   stat_date     DATE             NOT NULL,
@@ -183,11 +72,7 @@ CREATE TABLE site_statistics_daily (
   comment_count INT UNSIGNED     NOT NULL DEFAULT 0,
   created_at    DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (stat_date)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ------------------------------------------------------------
--- Content taxonomy (categories & labels)
--- ------------------------------------------------------------
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE t_category (
   id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -196,7 +81,7 @@ CREATE TABLE t_category (
   create_time  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   update_time  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE t_tag (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -205,11 +90,7 @@ CREATE TABLE t_tag (
   update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_t_tag_name (name)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ------------------------------------------------------------
--- Article & content entities
--- ------------------------------------------------------------
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE t_article (
   id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -219,7 +100,7 @@ CREATE TABLE t_article (
   cover_image    VARCHAR(255)    NULL,
   author_id      BIGINT UNSIGNED NOT NULL,
   category_id    BIGINT UNSIGNED NULL,
-  status         VARCHAR(16)     NOT NULL DEFAULT 'DRAFT', -- DRAFT / PUBLISHED
+  status         VARCHAR(32)     NOT NULL DEFAULT 'DRAFT',
   views          BIGINT UNSIGNED NOT NULL DEFAULT 0,
   likes          BIGINT UNSIGNED NOT NULL DEFAULT 0,
   is_top         TINYINT(1)      NOT NULL DEFAULT 0,
@@ -237,7 +118,7 @@ CREATE TABLE t_article (
   CONSTRAINT fk_t_article_category
     FOREIGN KEY (category_id) REFERENCES t_category (id)
       ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE t_article_tag (
   article_id BIGINT UNSIGNED NOT NULL,
@@ -249,131 +130,7 @@ CREATE TABLE t_article_tag (
   CONSTRAINT fk_t_article_tag_tag
     FOREIGN KEY (tag_id) REFERENCES t_tag (id)
       ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE article_recommendations (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  article_id    BIGINT UNSIGNED NOT NULL,
-  position_code VARCHAR(64)     NOT NULL DEFAULT 'DEFAULT',
-  sort_order    INT             NOT NULL DEFAULT 0,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_article_recommend (article_id, position_code),
-  CONSTRAINT fk_article_recommend_article
-    FOREIGN KEY (article_id) REFERENCES t_article (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ------------------------------------------------------------
--- Resources & media management
--- ------------------------------------------------------------
-
-CREATE TABLE resource_directories (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  parent_id     BIGINT UNSIGNED NULL,
-  name          VARCHAR(255)    NOT NULL,
-  path          VARCHAR(512)    NOT NULL,
-  sort_order    INT             NOT NULL DEFAULT 0,
-  is_private    TINYINT(1)      NOT NULL DEFAULT 0,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_resource_directories_path (path),
-  CONSTRAINT fk_resource_directories_parent
-    FOREIGN KEY (parent_id) REFERENCES resource_directories (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE resources (
-  id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  directory_id   BIGINT UNSIGNED NULL,
-  uploader_id    BIGINT UNSIGNED NULL,
-  filename       VARCHAR(255)    NOT NULL,
-  original_name  VARCHAR(255)    NULL,
-  extension      VARCHAR(32)     NULL,
-  mime_type      VARCHAR(128)    NULL,
-  size_bytes     BIGINT UNSIGNED NOT NULL DEFAULT 0,
-  storage_type   VARCHAR(32)     NOT NULL DEFAULT 'LOCAL',
-  file_acl       VARCHAR(32)     NOT NULL DEFAULT 'PUBLIC',
-  url            VARCHAR(512)    NOT NULL,
-  md5            VARCHAR(64)     NULL,
-  status         VARCHAR(32)     NOT NULL DEFAULT 'ACTIVE',
-  created_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_resources_directory (directory_id),
-  CONSTRAINT fk_resources_directory
-    FOREIGN KEY (directory_id) REFERENCES resource_directories (id)
-      ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT fk_resources_uploader
-    FOREIGN KEY (uploader_id) REFERENCES t_user (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE article_resources (
-  article_id  BIGINT UNSIGNED NOT NULL,
-  resource_id BIGINT UNSIGNED NOT NULL,
-  PRIMARY KEY (article_id, resource_id),
-  CONSTRAINT fk_article_resources_article
-    FOREIGN KEY (article_id) REFERENCES t_article (id)
-      ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_article_resources_resource
-    FOREIGN KEY (resource_id) REFERENCES resources (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE photo_album_categories (
-  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name        VARCHAR(128)    NOT NULL,
-  sort_order  INT             NOT NULL DEFAULT 0,
-  created_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE photo_albums (
-  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  category_id     BIGINT UNSIGNED NULL,
-  name            VARCHAR(128)    NOT NULL,
-  cover_resource  BIGINT UNSIGNED NULL,
-  description     VARCHAR(255)    NULL,
-  visibility      VARCHAR(32)     NOT NULL DEFAULT 'PUBLIC',
-  password        VARCHAR(128)    NULL,
-  status          VARCHAR(32)     NOT NULL DEFAULT 'ACTIVE',
-  sort_order      INT             NOT NULL DEFAULT 0,
-  created_at      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  CONSTRAINT fk_photo_albums_category
-    FOREIGN KEY (category_id) REFERENCES photo_album_categories (id)
-      ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT fk_photo_albums_cover
-    FOREIGN KEY (cover_resource) REFERENCES resources (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE album_photos (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  album_id      BIGINT UNSIGNED NOT NULL,
-  resource_id   BIGINT UNSIGNED NOT NULL,
-  title         VARCHAR(255)    NULL,
-  description   VARCHAR(255)    NULL,
-  sort_order    INT             NOT NULL DEFAULT 0,
-  taken_at      DATETIME        NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_album_photos_album (album_id),
-  CONSTRAINT fk_album_photos_album
-    FOREIGN KEY (album_id) REFERENCES photo_albums (id)
-      ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_album_photos_resource
-    FOREIGN KEY (resource_id) REFERENCES resources (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ------------------------------------------------------------
--- Community & interaction
--- ------------------------------------------------------------
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE t_comment (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -381,6 +138,7 @@ CREATE TABLE t_comment (
   user_id     BIGINT UNSIGNED NOT NULL,
   parent_id   BIGINT UNSIGNED NULL,
   content     TEXT            NOT NULL,
+  status      VARCHAR(32)     NOT NULL DEFAULT 'PENDING',
   create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_t_comment_article (article_id),
@@ -394,370 +152,182 @@ CREATE TABLE t_comment (
   CONSTRAINT fk_t_comment_parent
     FOREIGN KEY (parent_id) REFERENCES t_comment (id)
       ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
-CREATE TABLE notifications (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id       BIGINT UNSIGNED NOT NULL,
-  type          VARCHAR(64)     NOT NULL,
-  title         VARCHAR(255)    NOT NULL,
-  content       TEXT            NULL,
-  link_url      VARCHAR(255)    NULL,
-  read_flag     TINYINT(1)      NOT NULL DEFAULT 0,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  read_at       DATETIME        NULL,
+CREATE TABLE t_micro_post (
+  id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id        BIGINT UNSIGNED NOT NULL,
+  content        TEXT            NOT NULL,
+  images         JSON            NULL,
+  like_count     BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  comment_count  BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  share_count    BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  is_pinned      TINYINT(1)      NOT NULL DEFAULT 0,
+  visible        TINYINT(1)      NOT NULL DEFAULT 1,
+  create_time    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  KEY idx_notifications_user (user_id, read_flag),
-  CONSTRAINT fk_notifications_user
+  KEY idx_micro_post_user (user_id),
+  KEY idx_micro_post_created (create_time),
+  CONSTRAINT fk_micro_post_user
     FOREIGN KEY (user_id) REFERENCES t_user (id)
       ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
-CREATE TABLE friend_links (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  site_name     VARCHAR(128)    NOT NULL,
-  site_url      VARCHAR(255)    NOT NULL,
-  avatar_url    VARCHAR(255)    NULL,
-  description   VARCHAR(255)    NULL,
-  priority      INT             NOT NULL DEFAULT 0,
-  category      VARCHAR(64)     NOT NULL DEFAULT 'FRIEND',
-  is_subscribe  TINYINT(1)      NOT NULL DEFAULT 0,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'PENDING',
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE subscribe_sites (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  site_name     VARCHAR(128)    NOT NULL,
-  url           VARCHAR(255)    NOT NULL,
-  logo_url      VARCHAR(255)    NULL,
-  description   VARCHAR(255)    NULL,
-  publish_flag  TINYINT(1)      NOT NULL DEFAULT 1,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE tree_holes (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id       BIGINT UNSIGNED NULL,
-  nickname      VARCHAR(64)     NOT NULL,
-  contact       VARCHAR(128)    NULL,
-  message       TEXT            NOT NULL,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'PUBLISHED',
-  top_flag      TINYINT(1)      NOT NULL DEFAULT 0,
-  ip_address    VARCHAR(64)     NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  CONSTRAINT fk_tree_holes_user
-    FOREIGN KEY (user_id) REFERENCES t_user (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE wei_yan (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  author_id     BIGINT UNSIGNED NULL,
-  content       TEXT            NOT NULL,
-  cover_resource BIGINT UNSIGNED NULL,
-  weather       VARCHAR(64)     NULL,
-  location      VARCHAR(128)    NULL,
-  mood          VARCHAR(64)     NULL,
-  visibility    VARCHAR(32)     NOT NULL DEFAULT 'PUBLIC',
-  allow_comment TINYINT(1)      NOT NULL DEFAULT 1,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'PUBLISHED',
-  likes         BIGINT UNSIGNED NOT NULL DEFAULT 0,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  CONSTRAINT fk_wei_yan_author
-    FOREIGN KEY (author_id) REFERENCES t_user (id)
-      ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT fk_wei_yan_cover
-    FOREIGN KEY (cover_resource) REFERENCES resources (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE wei_yan_media (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  wei_yan_id    BIGINT UNSIGNED NOT NULL,
-  resource_id   BIGINT UNSIGNED NOT NULL,
-  sort_order    INT             NOT NULL DEFAULT 0,
-  PRIMARY KEY (id),
-  CONSTRAINT fk_wei_yan_media_post
-    FOREIGN KEY (wei_yan_id) REFERENCES wei_yan (id)
-      ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_wei_yan_media_resource
-    FOREIGN KEY (resource_id) REFERENCES resources (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE family_moments (
+CREATE TABLE t_album (
   id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   title         VARCHAR(128)    NOT NULL,
   description   VARCHAR(255)    NULL,
-  cover_resource BIGINT UNSIGNED NULL,
-  happen_date   DATE            NULL,
-  location      VARCHAR(128)    NULL,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'PUBLISHED',
-  love_status   VARCHAR(32)     NOT NULL DEFAULT 'DISPLAY',
-  sort_order    INT             NOT NULL DEFAULT 0,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  cover_image   VARCHAR(255)    NULL,
+  category      VARCHAR(64)     NULL,
+  display_order INT             NOT NULL DEFAULT 0,
+  visible       TINYINT(1)      NOT NULL DEFAULT 1,
+  create_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  CONSTRAINT fk_family_moments_cover
-    FOREIGN KEY (cover_resource) REFERENCES resources (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+  KEY idx_album_category (category),
+  KEY idx_album_order (visible, display_order)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
-CREATE TABLE site_messages (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  nickname      VARCHAR(64)     NOT NULL,
-  email         VARCHAR(128)    NULL,
-  contact       VARCHAR(128)    NULL,
-  content       TEXT            NOT NULL,
-  ip_address    VARCHAR(64)     NULL,
-  user_agent    VARCHAR(255)    NULL,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'PENDING',
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CREATE TABLE t_photo (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  album_id    BIGINT UNSIGNED NOT NULL,
+  url         VARCHAR(512)    NOT NULL,
+  title       VARCHAR(128)    NULL,
+  description VARCHAR(255)    NULL,
+  taken_at    DATETIME        NULL,
+  create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_photo_album (album_id),
+  CONSTRAINT fk_photo_album
+    FOREIGN KEY (album_id) REFERENCES t_album (id)
+      ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE t_media_resource (
+  id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  original_name    VARCHAR(255)    NULL,
+  stored_name      VARCHAR(255)    NULL,
+  url              VARCHAR(512)    NOT NULL,
+  storage_platform VARCHAR(64)     NOT NULL,
+  content_type     VARCHAR(128)    NULL,
+  size_bytes       BIGINT UNSIGNED NULL,
+  created_by       BIGINT UNSIGNED NULL,
+  create_time      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------
--- Commerce & order system
--- ------------------------------------------------------------
-
-CREATE TABLE poetize_goods (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name          VARCHAR(128)    NOT NULL,
-  slug          VARCHAR(160)    NULL,
-  summary       VARCHAR(255)    NULL,
-  detail        TEXT            NULL,
-  cover_resource BIGINT UNSIGNED NULL,
-  price         DECIMAL(10,2)   NOT NULL DEFAULT 0,
-  original_price DECIMAL(10,2)  NULL,
-  inventory     INT             NOT NULL DEFAULT 0,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'ON_SHELF',
-  featured      TINYINT(1)      NOT NULL DEFAULT 0,
-  tags          JSON            NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+CREATE TABLE t_guestbook_message (
+  id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id      BIGINT UNSIGNED NULL,
+  nickname     VARCHAR(64)     NOT NULL,
+  email        VARCHAR(128)    NULL,
+  website      VARCHAR(255)    NULL,
+  content      TEXT            NOT NULL,
+  ip_address   VARCHAR(64)     NULL,
+  status       VARCHAR(32)     NOT NULL DEFAULT 'PUBLISHED',
+  bubble_color VARCHAR(32)     NULL,
+  create_time  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_poetize_goods_slug (slug),
-  CONSTRAINT fk_poetize_goods_cover
-    FOREIGN KEY (cover_resource) REFERENCES resources (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE poetize_orders (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  order_no      VARCHAR(64)     NOT NULL,
-  user_id       BIGINT UNSIGNED NULL,
-  good_id       BIGINT UNSIGNED NOT NULL,
-  amount        DECIMAL(10,2)   NOT NULL,
-  quantity      INT             NOT NULL DEFAULT 1,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'PENDING',
-  pay_status    VARCHAR(32)     NOT NULL DEFAULT 'UNPAID',
-  pay_channel   VARCHAR(32)     NULL,
-  pay_time      DATETIME        NULL,
-  consignee     VARCHAR(128)    NULL,
-  contact_phone VARCHAR(32)     NULL,
-  address       VARCHAR(255)    NULL,
-  remark        VARCHAR(255)    NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_poetize_orders_no (order_no),
-  CONSTRAINT fk_poetize_orders_user
+  KEY idx_guestbook_status (status, create_time),
+  CONSTRAINT fk_guestbook_user
     FOREIGN KEY (user_id) REFERENCES t_user (id)
-      ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT fk_poetize_orders_good
-    FOREIGN KEY (good_id) REFERENCES poetize_goods (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE poetize_order_events (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  order_id      BIGINT UNSIGNED NOT NULL,
-  event_type    VARCHAR(64)     NOT NULL,
-  message       VARCHAR(255)    NULL,
-  operator_id   BIGINT UNSIGNED NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_poetize_order_events_order (order_id),
-  CONSTRAINT fk_poetize_order_events_order
-    FOREIGN KEY (order_id) REFERENCES poetize_orders (id)
-      ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_poetize_order_events_operator
-    FOREIGN KEY (operator_id) REFERENCES t_user (id)
       ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- Work order & application forms
+-- Seed baseline data for local development
 -- ------------------------------------------------------------
 
-CREATE TABLE work_orders (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  ticket_no     VARCHAR(64)     NOT NULL,
-  title         VARCHAR(180)    NOT NULL,
-  applicant     VARCHAR(128)    NOT NULL,
-  contact       VARCHAR(128)    NULL,
-  type          VARCHAR(64)     NOT NULL,
-  priority      VARCHAR(32)     NOT NULL DEFAULT 'MEDIUM',
-  status        VARCHAR(32)     NOT NULL DEFAULT 'OPEN',
-  description   TEXT            NULL,
-  handler_id    BIGINT UNSIGNED NULL,
-  closed_at     DATETIME        NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_work_orders_ticket (ticket_no),
-  CONSTRAINT fk_work_orders_handler
-    FOREIGN KEY (handler_id) REFERENCES t_user (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE work_order_events (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  work_order_id BIGINT UNSIGNED NOT NULL,
-  event_type    VARCHAR(64)     NOT NULL,
-  remark        VARCHAR(255)    NULL,
-  operator_id   BIGINT UNSIGNED NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_work_order_events_order (work_order_id),
-  CONSTRAINT fk_work_order_events_order
-    FOREIGN KEY (work_order_id) REFERENCES work_orders (id)
-      ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_work_order_events_operator
-    FOREIGN KEY (operator_id) REFERENCES t_user (id)
-      ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE applications (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  applicant     VARCHAR(128)    NOT NULL,
-  contact       VARCHAR(128)    NULL,
-  type          VARCHAR(64)     NOT NULL,
-  status        VARCHAR(32)     NOT NULL DEFAULT 'PENDING',
-  payload       JSON            NULL,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  processed_at  DATETIME        NULL,
-  PRIMARY KEY (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ------------------------------------------------------------
--- Favorites / collections
--- ------------------------------------------------------------
-
-CREATE TABLE favorite_groups (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code          VARCHAR(64)     NOT NULL,
-  name          VARCHAR(128)    NOT NULL,
-  description   VARCHAR(255)    NULL,
-  sort_order    INT             NOT NULL DEFAULT 0,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_favorite_groups_code (code)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE favorite_items (
-  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  group_id      BIGINT UNSIGNED NOT NULL,
-  title         VARCHAR(180)    NOT NULL,
-  description   VARCHAR(255)    NULL,
-  cover_url     VARCHAR(255)    NULL,
-  target_url    VARCHAR(255)    NOT NULL,
-  tags          JSON            NULL,
-  sort_order    INT             NOT NULL DEFAULT 0,
-  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_favorite_items_group (group_id),
-  CONSTRAINT fk_favorite_items_group
-    FOREIGN KEY (group_id) REFERENCES favorite_groups (id)
-      ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ------------------------------------------------------------
--- Initial data seeding
--- ------------------------------------------------------------
-
-INSERT INTO roles (code, name, description, built_in) VALUES
-  ('ADMIN', '超级管理员', '系统最高权限', 1),
-  ('EDITOR', '内容编辑', '可管理内容与评论', 1),
-  ('USER', '注册用户', '普通访问用户', 1);
-
-INSERT INTO permissions (code, name, description) VALUES
-  ('dashboard:view', '查看仪表盘', '允许访问后台仪表盘'),
-  ('article:manage', '管理文章', '新增、编辑、删除文章'),
-  ('comment:manage', '管理评论', '审核、删除评论'),
-  ('user:manage', '管理用户', '管理用户与角色'),
-  ('resource:manage', '管理资源', '上传与删除媒体文件'),
-  ('shop:manage', '管理商城', '管理商品与订单'),
-  ('system:config', '系统配置', '更改系统与站点配置');
-
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r JOIN permissions p WHERE r.code = 'ADMIN';
-
-INSERT INTO t_user (username, password, email, avatar, role, nickname, status, level, experience, signature, profile)
+INSERT INTO t_user (username, password, email, avatar, role, nickname, signature, profile)
 VALUES
-  ('admin', '$2a$10$X0s7p35JtIhXHITVEWilEOXapnwMaijvOLLmObAun1vDLteA94ppW', 'admin@poetize.cn', 'https://file.poetize.cn/assets/avatar.jpg', 'ADMIN', 'Sara', 'ACTIVE', 10, 9999,
-   '愿你我都被世界温柔以待', 'POETIZE 博客的站长账号，用于访问后台与 API 接口示例。');
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM t_user u CROSS JOIN roles r WHERE u.username = 'admin' AND r.code = 'ADMIN';
-
-INSERT INTO sys_config_groups (code, name, description) VALUES
-  ('site', '站点配置', '站点基础信息'),
-  ('seo', 'SEO配置', '搜索引擎优化相关'),
-  ('storage', '存储配置', '对象存储相关设置');
-
-INSERT INTO sys_config (group_id, config_key, config_value, value_type, description, is_system) VALUES
-  ((SELECT id FROM sys_config_groups WHERE code='site'), 'web.theme.color', '#4ec9b0', 'STRING', '主题主色', 0),
-  ((SELECT id FROM sys_config_groups WHERE code='site'), 'web.blog', '1', 'STRING', '首页博客展示模式', 0),
-  ((SELECT id FROM sys_config_groups WHERE code='site'), 'web.index.height', '60', 'NUMBER', '首页首屏高度(百分比)', 0),
-  ((SELECT id FROM sys_config_groups WHERE code='seo'), 'seo.keywords', 'POETIZE,最美博客,生活倒影', 'STRING', '站点关键词', 0),
-  ((SELECT id FROM sys_config_groups WHERE code='seo'), 'seo.description', '以诗意的方式记录生活点滴。', 'STRING', '站点描述', 0);
+  ('admin', '$2b$10$e7iz5F9EKB9RkRT7jElbauzJTXGpv/ZZOdE4fqUbmRu5PD9au9tJq', 'admin@poetize.cn',
+   'https://file.poetize.cn/assets/avatar.jpg', 'ADMIN', 'Sara', '愿你我都被世界温柔以待',
+   'POETIZE 博客的站长账号，用于访问后台与 API 接口示例。');
 
 INSERT INTO site_settings (web_name, web_title, slogan, description, logo_url, avatar_url, background_image, notices, random_cover, ext, store_types)
 VALUES (
   'POETIZE',
   'POETIZE - 最美博客',
   '以诗意记录生活',
-  'Sara 的个人网站，分享生活瞬间、旅行记忆、学习心得与创意手作。',
+  'Sara 的个人网站，分享生活瞬间、旅行记忆与编程拾趣。',
   'https://file.poetize.cn/assets/logo.png',
   'https://file.poetize.cn/assets/avatar.jpg',
   'https://file.poetize.cn/assets/background.jpg',
   JSON_ARRAY('欢迎来到 POETIZE，愿你在此收获感动与灵感。', '本站所有文章均为原创，如需转载请注明出处。'),
   JSON_ARRAY('https://file.poetize.cn/assets/random-cover-1.jpg', 'https://file.poetize.cn/assets/random-cover-2.jpg', 'https://file.poetize.cn/assets/random-cover-3.jpg'),
-  JSON_OBJECT('siteCreateAt', '2018-05-20', 'recordFavorite', true),
-  JSON_ARRAY(JSON_OBJECT('id', 1, 'name', '本地存储', 'sign', '0'), JSON_OBJECT('id', 2, 'name', '七牛云', 'sign', '1'))
+  JSON_OBJECT(
+    'siteCreateAt', '2018-05-20',
+    'recordFavorite', true,
+    'contact', JSON_ARRAY(
+      JSON_OBJECT('label', '商务合作', 'value', 'hello@poetize.cn', 'description', '产品体验、付费合作与讲座邀请', 'icon', '✉️', 'href', 'mailto:hello@poetize.cn', 'tag', '邮箱'),
+      JSON_OBJECT('label', '微博', 'value', '@Sara', 'description', '日常摄影与灵感速记', 'icon', '📸', 'href', 'https://weibo.com/poetize', 'external', true),
+      JSON_OBJECT('label', 'GitHub', 'value', 'github.com/sara-poetize', 'description', '开源项目与主题重构示例', 'icon', '💻', 'href', 'https://github.com/sara-poetize', 'external', true),
+      JSON_OBJECT('label', 'Newsletter', 'value', '订阅周刊', 'description', '每周推送精选文章与素材下载', 'icon', '📰', 'href', '/treasure', 'tag', '站内')
+    ),
+    'contactNotes', JSON_ARRAY(
+      '提交友链申请请附站点名称、LOGO 与描述，24 小时内回复。',
+      '若合作邮件未收到反馈，可在微博或留言墙提醒。'
+    ),
+    'treasure', JSON_ARRAY(
+      JSON_OBJECT(
+        'id','tools',
+        'title','效率工具屋',
+        'subtitle','写作、排版与时间管理工具精选',
+        'cards',JSON_ARRAY(
+          JSON_OBJECT('title','Notion 创作模板','description','定制化文章与随笔模版集合','icon','🗂️','link','https://www.notion.so','tag','日更必备','highlight',true),
+          JSON_OBJECT('title','Focus To-Do','description','番茄钟与清单整合的效率利器','icon','⏱️','link','https://www.focustodo.cn/'),
+          JSON_OBJECT('title','Ray.so','description','快速生成分享用的代码截图','icon','💡','link','https://ray.so','tag','灵感分享')
+        )
+      ),
+      JSON_OBJECT(
+        'id','assets',
+        'title','灵感素材库',
+        'subtitle','壁纸、配色与字体打包下载',
+        'cards',JSON_ARRAY(
+          JSON_OBJECT('title','POETIZE 壁纸包','description','桌面与移动端高清壁纸合集','icon','🖼️','link','https://file.poetize.cn/wallpaper', 'tag','高清'),
+          JSON_OBJECT('title','旅行滤镜 LUT','description','Lightroom 与 PR 预设免费下载','icon','🎞️','link','https://file.poetize.cn/lut'),
+          JSON_OBJECT('title','配色灵感卡','description','博客常用莫兰迪配色集合','icon','🎨','link','https://colorhunt.co','highlight',true)
+        )
+      ),
+      JSON_OBJECT(
+        'id','community',
+        'title','社群指南',
+        'subtitle','加入 POETIZE 友圈与主题活动',
+        'cards',JSON_ARRAY(
+          JSON_OBJECT('title','留言墙','description','弹幕式留言墙欢迎每位访客','icon','💬','link','/guestbook','highlight',true),
+          JSON_OBJECT('title','主题写作计划','description','每季度精选主题共创文章','icon','🖋️','link','/archives','tag','进行中'),
+          JSON_OBJECT('title','读书会','description','每周日晚上 9 点的线上分享','icon','📚','link','/micro')
+        )
+      )
+    )
+  ),
+  JSON_ARRAY(JSON_OBJECT('id', 1, 'name', '本地存储', 'sign', '0'))
 );
 
-INSERT INTO t_category (name, description) VALUES
-  ('生活志', '记录生活中的美好瞬间'),
-  ('技术栈', '分享编程与技术心得'),
-  ('旅行记', '与 Sara 一起看世界');
+INSERT INTO t_category (name, description)
+VALUES
+  ('POETIZE', '站长精选文章'),
+  ('生活倒影', '记录日常与所思所感'),
+  ('旅行见闻', '沿途风景与人文故事');
 
-INSERT INTO t_tag (name) VALUES
-  ('前端'),
-  ('后端'),
+INSERT INTO t_tag (name)
+VALUES
+  ('随笔'),
   ('摄影'),
-  ('随笔');
+  ('技术'),
+  ('旅行');
 
 INSERT INTO t_article (title, content, summary, cover_image, author_id, category_id, status, views, likes, is_top, allow_comment, publish_time)
 VALUES (
   '你好，POETIZE！',
-  '# 你好，朋友
-
-**POETIZE** 是我记录生活与创意的空间，希望这里的文字与图片能给你带来力量。',
+  '# 你好，朋友\n\n**POETIZE** 是我记录生活与创意的空间，希望这里的文字与图片能给你带来力量。',
   '欢迎来到全新的 POETIZE 博客，我们以诗意的方式描绘生活倒影。',
   'https://file.poetize.cn/assets/cover-hello-poetize.jpg',
-  (SELECT id FROM t_user WHERE username='admin'),
-  (SELECT id FROM t_category WHERE name='生活志'),
+  (SELECT id FROM t_user WHERE username = 'admin'),
+  (SELECT id FROM t_category WHERE name = 'POETIZE'),
   'PUBLISHED',
   1024,
   68,
@@ -767,96 +337,38 @@ VALUES (
 );
 
 INSERT INTO t_article_tag (article_id, tag_id)
-SELECT a.id, l.id FROM t_article a, t_tag l WHERE a.title='你好，POETIZE！' AND l.name='随笔';
+SELECT a.id, t.id
+FROM t_article a
+CROSS JOIN t_tag t
+WHERE a.title = '你好，POETIZE！' AND t.name = '随笔';
 
-INSERT INTO resource_directories (name, path, sort_order) VALUES
-  ('根目录', '/', 0),
-  ('文章封面', '/article/covers', 10),
-  ('相册', '/album', 20);
+INSERT INTO friend_links (site_name, site_url, avatar_url, description, priority, category, is_subscribe, status)
+VALUES
+  ('Hexo 博客圈', 'https://hexo.io/zh-cn/', 'https://file.poetize.cn/assets/friend-hexo.png', 'Hexo 中文圈精选', 10, 'FRIEND', 0, 'APPROVED');
 
-INSERT INTO resources (directory_id, uploader_id, filename, original_name, extension, mime_type, size_bytes, storage_type, file_acl, url, status)
+INSERT INTO t_micro_post (user_id, content, images, like_count, comment_count, share_count, is_pinned)
 VALUES (
-  (SELECT id FROM resource_directories WHERE path='/article/covers'),
-  (SELECT id FROM t_user WHERE username='admin'),
-  'cover-hello-poetize.jpg',
-  '封面 - 你好，POETIZE.jpg',
-  'jpg',
-  'image/jpeg',
-  524288,
-  'QINIU',
-  'PUBLIC',
-  'https://file.poetize.cn/assets/cover-hello-poetize.jpg',
-  'ACTIVE'
+  (SELECT id FROM t_user WHERE username = 'admin'),
+  '晴天的午后在工作室打一杯柠檬气泡水，翻看旧照片，忽然想起那年在九寨沟看到的蓝。',
+  JSON_ARRAY('https://file.poetize.cn/assets/micro-1.jpg', 'https://file.poetize.cn/assets/micro-2.jpg'),
+  27,
+  4,
+  3,
+  1
 );
 
-INSERT INTO article_resources (article_id, resource_id)
-SELECT a.id, r.id FROM t_article a, resources r WHERE a.title='你好，POETIZE！' AND r.filename='cover-hello-poetize.jpg';
+INSERT INTO t_album (title, description, cover_image, category, display_order)
+VALUES
+  ('九寨沟的水', '日光下的层叠蓝绿', 'https://file.poetize.cn/assets/album-jiuzhaigou.jpg', '旅行', 1),
+  ('生活即诗', '日常里被忽略的温柔瞬间', 'https://file.poetize.cn/assets/album-life.jpg', '生活倒影', 2);
 
-INSERT INTO photo_album_categories (name, sort_order) VALUES
-  ('日常', 10),
-  ('旅行', 20);
+INSERT INTO t_photo (album_id, url, title, description, taken_at)
+VALUES
+  ((SELECT id FROM t_album WHERE title = '九寨沟的水'), 'https://file.poetize.cn/assets/album-jiuzhaigou-1.jpg', '镜海晨雾', '柔雾缭绕，湖面平静如镜。', '2019-10-11 07:12:00'),
+  ((SELECT id FROM t_album WHERE title = '九寨沟的水'), 'https://file.poetize.cn/assets/album-jiuzhaigou-2.jpg', '瀑布与虹', '阳光照亮瀑布，薄雾间隐约彩虹。', '2019-10-11 09:35:00'),
+  ((SELECT id FROM t_album WHERE title = '生活即诗'), 'https://file.poetize.cn/assets/album-life-1.jpg', '周末的第一杯咖啡', '晴朗清晨的厨房角落。', '2023-04-18 08:20:00');
 
-INSERT INTO photo_albums (category_id, name, description, visibility, status, sort_order)
-VALUES (
-  (SELECT id FROM photo_album_categories WHERE name='日常'),
-  '光影日常',
-  '记录日常的光影故事',
-  'PUBLIC',
-  'ACTIVE',
-  10
-);
-
-INSERT INTO tree_holes (nickname, contact, message, status, top_flag)
-VALUES ('旅人', 'traveler@example.com', '这里的配色好温柔，想一直待下去。', 'PUBLISHED', 1);
-
-INSERT INTO wei_yan (author_id, content, weather, location, mood, likes)
-VALUES (
-  (SELECT id FROM t_user WHERE username='admin'),
-  '今天的风吹来了关于旅行的新灵感，决定把它写进博客里。',
-  '晴',
-  '宁波 · 象山',
-  '期待',
-  6
-);
-
-INSERT INTO friend_links (site_name, site_url, avatar_url, description, priority, category, is_subscribe, status) VALUES
-  ('Sara GitHub', 'https://github.com/sara-poetize', 'https://file.poetize.cn/assets/friend-github.png', '一起探索编程的美。', 10, 'FRIEND', 0, 'APPROVED'),
-  ('POETIZE 音乐馆', 'https://music.poetize.cn', 'https://file.poetize.cn/assets/friend-music.png', '一首歌，一段回忆。', 20, 'MUSIC', 0, 'APPROVED');
-
-INSERT INTO favorite_groups (code, name, description, sort_order) VALUES
-  ('collect', '收藏集', '精选文章与资源', 10),
-  ('music', '音乐集', '常听的旋律', 20);
-
-INSERT INTO favorite_items (group_id, title, description, cover_url, target_url, tags, sort_order)
-VALUES (
-  (SELECT id FROM favorite_groups WHERE code='collect'),
-  'Hexo 博客主题精选',
-  'Sara 精选的三个 Hexo 主题，快速打造个人站点。',
-  'https://file.poetize.cn/assets/favorite-hexo.jpg',
-  'https://poetize.cn/article/hexo-theme',
-  JSON_ARRAY('blog', 'hexo'),
-  10
-);
-
-INSERT INTO poetize_goods (name, slug, summary, price, original_price, inventory, status, featured, tags)
-VALUES ('手工帆布包', 'handmade-canvas-bag', 'Sara 手工制作的帆布包，限量发售。', 199.00, 259.00, 20, 'ON_SHELF', 1, JSON_ARRAY('手作', '生活美学'));
-
-INSERT INTO poetize_orders (order_no, user_id, good_id, amount, quantity, status, pay_status, pay_channel)
-VALUES ('POE20241008001', (SELECT id FROM t_user WHERE username='admin'), (SELECT id FROM poetize_goods WHERE slug='handmade-canvas-bag'), 199.00, 1, 'PAID', 'PAID', 'WECHAT');
-
-INSERT INTO work_orders (ticket_no, title, applicant, contact, type, priority, status, description, handler_id)
-VALUES (
-  'WO-20241008-001',
-  '博客页面样式优化',
-  '前端协作者',
-  'design@poetize.cn',
-  'UI',
-  'HIGH',
-  'OPEN',
-  '希望首页 banner 支持动态背景与多段标语。',
-  (SELECT id FROM t_user WHERE username='admin')
-);
-
--- ------------------------------------------------------------
--- End of script
--- ------------------------------------------------------------
+INSERT INTO t_guestbook_message (user_id, nickname, email, website, content, ip_address, status, bubble_color)
+VALUES
+  (NULL, '路过的旅人', 'visitor@example.com', 'https://traveler.blog', '每一次来到这里，都能感到被温暖拥抱。', '203.0.113.16', 'PUBLISHED', '#5ad1b5'),
+  ((SELECT id FROM t_user WHERE username = 'admin'), 'Sara', 'admin@poetize.cn', NULL, '欢迎每一位访客留下足迹，坐下来慢慢聊。', '127.0.0.1', 'PUBLISHED', '#7c9cff');

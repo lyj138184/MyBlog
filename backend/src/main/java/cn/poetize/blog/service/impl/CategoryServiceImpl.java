@@ -16,6 +16,9 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * 分类与标签业务实现。
+ */
 @Service
 public class CategoryServiceImpl implements CategoryService {
 
@@ -27,6 +30,9 @@ public class CategoryServiceImpl implements CategoryService {
         this.tagRepository = tagRepository;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public List<CategoryDTO> getAllCategories() {
@@ -36,6 +42,9 @@ public class CategoryServiceImpl implements CategoryService {
                 .toList();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public List<TagDTO> getAllTags() {
@@ -45,6 +54,9 @@ public class CategoryServiceImpl implements CategoryService {
                 .toList();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public CategoryDTO createCategory(CategorySaveRequest request) {
@@ -60,6 +72,9 @@ public class CategoryServiceImpl implements CategoryService {
         return new CategoryDTO(saved.getId(), saved.getName(), saved.getDescription());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public CategoryDTO updateCategory(Long id, CategorySaveRequest request) {
@@ -77,6 +92,9 @@ public class CategoryServiceImpl implements CategoryService {
         return new CategoryDTO(saved.getId(), saved.getName(), saved.getDescription());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void deleteCategory(Long id) {
@@ -86,6 +104,9 @@ public class CategoryServiceImpl implements CategoryService {
         categoryRepository.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public TagDTO createTag(TagSaveRequest request) {
@@ -100,6 +121,9 @@ public class CategoryServiceImpl implements CategoryService {
         return new TagDTO(saved.getId(), saved.getName());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public TagDTO updateTag(Long id, TagSaveRequest request) {
@@ -116,6 +140,9 @@ public class CategoryServiceImpl implements CategoryService {
         return new TagDTO(saved.getId(), saved.getName());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void deleteTag(Long id) {

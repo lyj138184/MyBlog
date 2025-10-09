@@ -23,6 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 文章前台接口，提供文章列表、详情与评论能力。
+ */
 @RestController
 @RequestMapping("/api/articles")
 public class ArticleController {
@@ -33,6 +36,7 @@ public class ArticleController {
         this.articleService = articleService;
     }
 
+    /** 按条件分页查询文章 */
     @GetMapping
     public ApiResponse<PageResponse<ArticleListItemDTO>> listArticles(
             @RequestParam(required = false) Long categoryId,
@@ -42,18 +46,21 @@ public class ArticleController {
         return ApiResponse.success(articleService.getPublishedArticles(categoryId, tagId, page, size));
     }
 
+    /** 获取热门文章 */
     @GetMapping("/hot")
     public ApiResponse<List<ArticleSummaryDTO>> getHotArticles(
             @RequestParam(defaultValue = "5") int limit) {
         return ApiResponse.success(articleService.getPopularArticles(limit));
     }
 
+    /** 获取最新文章 */
     @GetMapping("/latest")
     public ApiResponse<List<ArticleSummaryDTO>> getLatestArticles(
             @RequestParam(defaultValue = "5") int limit) {
         return ApiResponse.success(articleService.getLatestArticles(limit));
     }
 
+    /** 关键字搜索 */
     @GetMapping("/search")
     public ApiResponse<PageResponse<ArticleListItemDTO>> searchArticles(
             @RequestParam("keyword") String keyword,
@@ -62,27 +69,32 @@ public class ArticleController {
         return ApiResponse.success(articleService.searchArticles(keyword, page, size));
     }
 
+    /** 查询归档 */
     @GetMapping("/archives")
     public ApiResponse<List<ArchiveDTO>> getArchives() {
         return ApiResponse.success(articleService.getArticleArchives());
     }
 
+    /** 增加阅读量 */
     @PostMapping("/{id}/view")
     public ApiResponse<Void> increaseView(@PathVariable("id") Long id) {
         articleService.increaseArticleView(id);
         return ApiResponse.success();
     }
 
+    /** 获取文章详情 */
     @GetMapping("/{id}")
     public ApiResponse<ArticleDetailDTO> getArticleDetail(@PathVariable("id") Long id) {
         return ApiResponse.success(articleService.getArticleDetail(id));
     }
 
+    /** 获取文章评论 */
     @GetMapping("/{id}/comments")
     public ApiResponse<List<CommentDTO>> getArticleComments(@PathVariable("id") Long id) {
         return ApiResponse.success(articleService.getArticleComments(id));
     }
 
+    /** 发表新评论 */
     @PostMapping("/{id}/comments")
     public ApiResponse<CommentDTO> createComment(@PathVariable("id") Long id,
                                                  @Valid @RequestBody CreateCommentRequest request,
@@ -91,6 +103,7 @@ public class ArticleController {
         return ApiResponse.success(articleService.addComment(id, userId, request));
     }
 
+    /** 回复评论 */
     @PostMapping("/{articleId}/comments/{commentId}/reply")
     public ApiResponse<CommentDTO> replyComment(@PathVariable("articleId") Long articleId,
                                                 @PathVariable("commentId") Long commentId,

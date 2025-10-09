@@ -3,14 +3,17 @@
     <ul class="hot-list">
       <li v-for="(item, index) in articles" :key="item.id">
         <span class="hot-list__index">{{ index + 1 }}</span>
+        <RouterLink :to="`/article/${item.id}`" class="hot-list__thumb">
+          <img :src="item.coverImage || fallbackCover" :alt="item.title" loading="lazy" />
+        </RouterLink>
         <div>
           <RouterLink :to="`/article/${item.id}`" class="hot-list__title">
             {{ item.title }}
           </RouterLink>
-          <p class="hot-list__meta">{{ item.views }} &#x6B21;&#x9605;&#x8BFB; / {{ item.likes }} &#x6B21;&#x559C;&#x6B22;</p>
+          <p class="hot-list__meta">{{ item.views }} 次阅读 / {{ item.likes }} 次喜欢</p>
         </div>
       </li>
-      <li v-if="!articles.length" class="hot-list__empty">&#x6682;&#x65E0;&#x6570;&#x636E;</li>
+      <li v-if="!articles.length" class="hot-list__empty">暂无数据</li>
     </ul>
   </SidebarPanel>
 </template>
@@ -18,11 +21,20 @@
 <script setup lang="ts">
 import SidebarPanel from './SidebarPanel.vue';
 import type { ArticleListItem } from '@/types';
+import { computed } from 'vue';
+import { useMetaStore } from '@/store/meta';
 
 defineProps<{
   title: string;
   articles: ArticleListItem[];
 }>();
+const metaStore = useMetaStore();
+const fallbackCover = computed(
+  () =>
+    metaStore.siteInfo?.randomCovers?.[1] ||
+    metaStore.heroBackground ||
+    'https://file.poetize.cn/assets/cover-hello-poetize.jpg'
+);
 </script>
 
 <style scoped>
@@ -37,7 +49,7 @@ defineProps<{
 
 .hot-list li {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: 32px 72px 1fr;
   align-items: center;
   gap: 12px;
 }
@@ -52,6 +64,27 @@ defineProps<{
   background: rgba(76, 201, 176, 0.12);
   color: var(--accent-color);
   font-weight: 600;
+}
+
+.hot-list__thumb {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 56px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 24px rgba(45, 100, 165, 0.18);
+  transition: transform 0.3s ease;
+}
+
+.hot-list__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hot-list__thumb:hover {
+  transform: translateY(-3px);
 }
 
 .hot-list__title {
